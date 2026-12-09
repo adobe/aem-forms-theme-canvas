@@ -52,7 +52,8 @@
 
 .cmp-adaptiveform-slider__track--enhanced::after {
   background-color: var(--cmp-slider-accent);
-  clip-path: inset(0 calc(100% - (var(--cmp-slider-pct, 0) * (100% - var(--cmp-slider-thumb)) + var(--cmp-slider-thumb) / 2)) 0 0);
+  /* -1 fallback clips the fill away until the runtime sets the real percent */
+  clip-path: inset(0 calc(100% - (var(--cmp-slider-pct, -1) * (100% - var(--cmp-slider-thumb)) + var(--cmp-slider-thumb) / 2)) 0 0);
 }
 
 .cmp-adaptiveform-slider__track--ticks::before,
