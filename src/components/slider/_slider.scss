@@ -21,26 +21,25 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  width: 100%;
-  margin-top: $label-top-margin;
+  inline-size: 100%;
+  margin-block-start: $label-top-margin;
 }
 
 .cmp-adaptiveform-slider__track {
   position: relative;
   flex: 1 1 auto;
-  min-width: 0;
+  min-inline-size: 0;
   display: flex;
-  margin-bottom: 1.25rem;
+  margin-block-end: 1.25rem;
 }
 
 .cmp-adaptiveform-slider__track--enhanced::before,
 .cmp-adaptiveform-slider__track--enhanced::after {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: var(--cmp-slider-track);
+  inset-inline: 0;
+  inset-block-start: 50%;
+  block-size: var(--cmp-slider-track);
   transform: translateY(-50%);
   border-radius: calc(var(--cmp-slider-track) / 2);
   pointer-events: none;
@@ -84,7 +83,7 @@
 .cmp-adaptiveform-slider__min,
 .cmp-adaptiveform-slider__max {
   position: absolute;
-  top: 100%;
+  inset-block-start: 100%;
   font-size: $font-sm;
   line-height: 1.25rem;
   color: $dark-gray;
@@ -93,21 +92,37 @@
 }
 
 .cmp-adaptiveform-slider__min {
-  left: 0;
+  inset-inline-start: 0;
 }
 
 .cmp-adaptiveform-slider__max {
-  right: 0;
+  inset-inline-end: 0;
+}
+
+/* Chrome drops a whole selector list when one selector is unknown, so the WebKit and Gecko
+   pseudo-elements are always emitted as separate rules that share their declarations via mixins */
+@mixin slider-thumb-hover {
+  transform: scale(1.15);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 40%);
+}
+
+@mixin slider-thumb-focus {
+  outline: 2px solid $focus-ring-color;
+  outline-offset: 2px;
+}
+
+@mixin slider-native-track-transparent {
+  background: transparent;
 }
 
 .cmp-adaptiveform-slider__widget {
   position: relative;
   z-index: 1;
   flex: 1 1 auto;
-  min-width: 0;
+  min-inline-size: 0;
   box-sizing: border-box;
   margin: 0;
-  min-height: $field-height;
+  min-block-size: $field-height;
   background: transparent;
   cursor: pointer;
   appearance: none;
@@ -117,19 +132,19 @@
   }
 
   &::-webkit-slider-runnable-track {
-    height: var(--cmp-slider-track);
+    block-size: var(--cmp-slider-track);
     border-radius: calc(var(--cmp-slider-track) / 2);
     background: $very-light-gray;
   }
 
   &::-moz-range-track {
-    height: var(--cmp-slider-track);
+    block-size: var(--cmp-slider-track);
     border-radius: calc(var(--cmp-slider-track) / 2);
     background: $very-light-gray;
   }
 
   &::-moz-range-progress {
-    height: var(--cmp-slider-track);
+    block-size: var(--cmp-slider-track);
     border-radius: calc(var(--cmp-slider-track) / 2);
     background: var(--cmp-slider-accent);
   }
@@ -137,9 +152,9 @@
   &::-webkit-slider-thumb {
     appearance: none;
     box-sizing: border-box;
-    width: var(--cmp-slider-thumb);
-    height: var(--cmp-slider-thumb);
-    margin-top: calc((var(--cmp-slider-track) - var(--cmp-slider-thumb)) / 2);
+    inline-size: var(--cmp-slider-thumb);
+    block-size: var(--cmp-slider-thumb);
+    margin-block-start: calc((var(--cmp-slider-track) - var(--cmp-slider-thumb)) / 2);
     border: 2px solid $white;
     border-radius: 50%;
     background: var(--cmp-slider-accent);
@@ -149,8 +164,8 @@
 
   &::-moz-range-thumb {
     box-sizing: border-box;
-    width: var(--cmp-slider-thumb);
-    height: var(--cmp-slider-thumb);
+    inline-size: var(--cmp-slider-thumb);
+    block-size: var(--cmp-slider-thumb);
     border: 2px solid $white;
     border-radius: 50%;
     background: var(--cmp-slider-accent);
@@ -158,16 +173,20 @@
     transition: transform 0.15s ease-in-out;
   }
 
-  &:not(:disabled)::-webkit-slider-thumb:hover,
-  &:not(:disabled)::-moz-range-thumb:hover {
-    transform: scale(1.15);
-    box-shadow: 0 2px 6px rgb(0 0 0 / 40%);
+  &:not(:disabled)::-webkit-slider-thumb:hover {
+    @include slider-thumb-hover;
   }
 
-  &:focus-visible::-webkit-slider-thumb,
+  &:not(:disabled)::-moz-range-thumb:hover {
+    @include slider-thumb-hover;
+  }
+
+  &:focus-visible::-webkit-slider-thumb {
+    @include slider-thumb-focus;
+  }
+
   &:focus-visible::-moz-range-thumb {
-    outline: 2px solid $focus-ring-color;
-    outline-offset: 2px;
+    @include slider-thumb-focus;
   }
 
   &:disabled {
@@ -177,10 +196,16 @@
 
 /* the native track is hidden once the drawn track (fill and ticks) takes over */
 .cmp-adaptiveform-slider__track--enhanced > .cmp-adaptiveform-slider__widget {
-  &::-webkit-slider-runnable-track,
-  &::-moz-range-track,
+  &::-webkit-slider-runnable-track {
+    @include slider-native-track-transparent;
+  }
+
+  &::-moz-range-track {
+    @include slider-native-track-transparent;
+  }
+
   &::-moz-range-progress {
-    background: transparent;
+    @include slider-native-track-transparent;
   }
 }
 
@@ -190,12 +215,13 @@
 
 .cmp-adaptiveform-slider__tooltip {
   position: absolute;
-  bottom: calc(100% + 4px);
-  left: calc(var(--cmp-slider-pct, 0) * (100% - 22px) + 11px);
+  inset-block-end: calc(100% + 4px);
+  inset-inline-start: calc(var(--cmp-slider-pct, 0) * (100% - var(--cmp-slider-thumb)) + var(--cmp-slider-thumb) / 2);
   transform: translateX(-50%);
   z-index: 2;
-  min-width: 32px;
-  padding: 5px 10px;
+  min-inline-size: 32px;
+  padding-block: 5px;
+  padding-inline: 10px;
   border-radius: 0.25rem;
   background: #1f1f1f;
   color: $white;
@@ -212,11 +238,11 @@
   &::after {
     content: "";
     position: absolute;
-    top: 100%;
-    left: 50%;
+    inset-block-start: 100%;
+    inset-inline-start: 50%;
     transform: translateX(-50%);
     border: 5px solid transparent;
-    border-top-color: #1f1f1f;
+    border-block-start-color: #1f1f1f;
   }
 
   &:empty {
@@ -234,7 +260,7 @@
 /* without the number input the bubble stays pinned above the thumb, so reserve room for it under the label */
 .cmp-adaptiveform-slider--value-always {
   .cmp-adaptiveform-slider__widget-container {
-    margin-top: 2.5rem;
+    margin-block-start: 2.5rem;
   }
 
   .cmp-adaptiveform-slider__tooltip {
@@ -244,18 +270,19 @@
 
 .cmp-adaptiveform-slider__input {
   flex: 0 0 auto;
-  margin-bottom: 1.25rem;
+  margin-block-end: 1.25rem;
   box-sizing: border-box;
-  width: 6em;
-  height: $field-height;
-  padding: 0 $field-padding-left;
+  inline-size: 6em;
+  block-size: $field-height;
+  padding-block: 0;
+  padding-inline: $field-padding-left;
   border: 1px solid $dark-gray;
   border-radius: 0.25rem;
   background: $white;
   color: $dark-gray;
   font-family: inherit;
   font-size: $font-md;
-  text-align: right;
+  text-align: end;
   font-variant-numeric: tabular-nums;
 
   &:focus {
@@ -283,8 +310,7 @@
   color: $dark-gray;
   background-color: $very-light-gray;
   font-size: $font-sm;
-  margin-top: $error-top-margin;
-  margin-bottom: 5px;
+  margin-block: $error-top-margin 5px;
   padding: 10px;
 
   p {
@@ -295,13 +321,13 @@
 
 .cmp-adaptiveform-slider__shortdescription {
   font-size: $font-sm;
-  margin-top: $error-top-margin;
+  margin-block-start: $error-top-margin;
 }
 
 .cmp-adaptiveform-slider__questionmark {
   display: inline-block;
-  width: 1rem;
-  height: 1rem;
+  inline-size: 1rem;
+  block-size: 1rem;
   border-radius: 9px;
   background: url("./resources/images/question.svg") center center / cover no-repeat, $light-gray;
   cursor: pointer;
@@ -310,7 +336,7 @@
 .cmp-adaptiveform-slider__errormessage {
   color: $error;
   font-size: $font-sm;
-  margin-top: $error-top-margin;
+  margin-block-start: $error-top-margin;
 }
 
 .cmp-adaptiveform-slider[data-cmp-valid="false"] {
@@ -334,6 +360,6 @@
   }
 
   .cmp-adaptiveform-slider__input {
-    width: 5em;
+    inline-size: 5em;
   }
 }
